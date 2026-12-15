@@ -49,4 +49,20 @@ Karışıklık matrisleri (normalize, sütun = gerçek sınıf):
 
 Gözlem: FedAvg ile merkezi model arasındaki farkın büyük kısmı truck sınıfından gelir. FedAvg modeli gerçek kamyonların yarısından fazlasını car olarak sınıflandırır ve arka planda daha çok yanlış truck tespiti üretir. Car ve bus sınıflarında fark 1.5 puanın altındadır.
 
+## Yerel, federe ve merkezi eğitim (`local_baseline/summary.csv`)
+
+Notebook: `notebooks/07_local_baseline.ipynb`. Her istemci yalnız kendi verisiyle 50 epoch (merkezi eğitimle aynı ayarlar); FedAvg her istemcide toplam 50 yerel epoch'a denk gelir. Bütün modeller YOLO11n, COCO ön eğitimli.
+
+| Model | Test mAP50 | Val mAP50 | Test truck | Val motorcycle |
+|---|---|---|---|---|
+| Yerel: ua_detrac | 0.630 | 0.485 | 0.158 | 0.000 |
+| Yerel: mio_tcd | 0.604 | 0.643 | 0.222 | 0.484 |
+| Yerel: coco2017 | 0.683 | 0.563 | 0.455 | 0.415 |
+| Yerel: visdrone2019 | 0.655 | 0.366 | 0.298 | 0.019 |
+| Yerel ortalama | 0.643 | 0.514 | | |
+| **FedAvg (50 tur)** | **0.800** | **0.773** | 0.521 | 0.574 |
+| Merkezi | 0.870 | 0.861 | 0.701 | 0.794 |
+
+Gözlemler: FedAvg her yerel modelden iyidir (test: en iyi yerelden +11.7, val: +13.0 puan). Verisinde motosiklet olmayan ua_detrac yerel olarak motosikleti hiç öğrenemez (0.000); FedAvg modeli diğer istemcilerden bu sınıfı öğrenir. Kamyon bütün yerel modellerde zayıftır (test 0.16–0.46); FedAvg bunu 0.52'ye çıkarır ama merkezi modelin (0.70) gerisinde kalır. Not: test setinde motosiklet yoktur (`all` = 3 sınıf), doğrulama setinde 4 sınıf vardır; iki set farklı kaynak karışımına sahip olduğundan yerel modellerin sıralaması setler arasında değişebilir.
+
 Model ağırlıkları (`final_model.pt`, `latest.pt`) ve veri seti boyut nedeniyle repoda değil, Drive'da `FedTraffic_Runs/` altında durur.
